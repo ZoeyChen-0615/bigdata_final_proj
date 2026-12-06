@@ -83,19 +83,10 @@ Payments are aggregated separately (`payment_amount`), so refunds/vouchers/missi
 - **Docker Compose, pinned versions, KRaft Kafka.** Reproducible on a laptop (Apple Silicon verified); no ZooKeeper, no cloud account.
 
 ## How AI was used
-**Tool:** Claude Code (Anthropic's AI coding assistant, Claude Sonnet 5.5) in the Claude desktop app. AI use is permitted for this assignment; this section describes it in full.
+I used **Claude Code** (Anthropic, Claude Sonnet 5.5). AI use is permitted for this assignment.
 
-**What I (the student) did**
-- Chose the project topic and supplied the project specification that Claude worked from: the problem statement, the overall architecture (Olist batch layer, Kafka + Spark Structured Streaming speed layer, PostgreSQL/FastAPI/Streamlit serving layer, optional Spark ML), the required tables/endpoints, the implementation phases and the acceptance tests.
-- Obtained the Olist dataset from Kaggle and loaded it into the project.
-- Directed the work, looked at the running dashboard and the results, asked for corrections (e.g. a dashboard formatting bug I spotted in a screenshot), checked the deliverable requirements against the course announcement, and decided what to submit.
-- Recorded the demo (see the submission table above).
+- **Me:** chose the topic and supplied the project specification (overall architecture, tables/endpoints, phases, acceptance tests); downloaded the Olist data; directed the work, reviewed the running dashboard and results, requested fixes, and decided what to submit.
+- **Claude:** wrote the code, tests and docs; made the detailed design decisions inside that architecture (order-grain pre-aggregation, idempotent upserts, P99 thresholds learned from history, watermark/window choices, evaluation method); ran the pipeline in Docker and debugged it.
+- **Verification:** all reported numbers come from actually running the code (`scripts/run_tests.sh`, `scripts/smoke_test.sh`); gaps are listed in `IMPLEMENTATION_STATUS.md`.
 
-**What Claude did (under that specification)**
-- Wrote essentially all the code, scripts, tests and documentation in this repository: Spark ETL, Hive tables/views, Kafka producer, streaming job, anomaly rules, the KMeans model, API, dashboard, Docker setup.
-- Made the detailed design decisions inside the specified architecture, e.g. pre-aggregating items and payments to order grain before joining, idempotent PostgreSQL upserts, learning thresholds from historical P99 quantiles, the 2-minute watermark, tumbling burst windows, the replay/injection scheme and the evaluation method.
-- Ran the pipeline in Docker, found and fixed failures (Hive view parsing, missing pandas in the Spark image, a `kafka-python` incompatibility with Python 3.12, a test assumption that held for the synthetic fixture but not for real data) and produced the measurements in `docs/evaluation.md`.
-
-**Verification and honesty.** Every number reported here comes from actually running the code; the test and smoke-test results are reproducible with `scripts/run_tests.sh` and `scripts/smoke_test.sh`. Known gaps (single node, replay is not a real feed, untested late-event path, optional customer-relative rule not built) are listed in `IMPLEMENTATION_STATUS.md`.
-
-**TODO (author):** if you did additional work yourself (wrote or changed code, designed parts, ran experiments), add it to "What I did" so the account is complete and accurate.
+**TODO (author):** add anything else you did yourself (code written, parts designed, experiments run) so this stays accurate.

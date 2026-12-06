@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 OUT="../ecommerce-analytics-submission.zip"
 rm -f "$OUT"
 zip -r -q "$OUT" . \
-  -x ".env" "data/raw/*.csv" "data/processed/*" "data/warehouse/*" "data/checkpoints/*" "data/models/*" \
+  -x ".git/*" ".env" "data/raw/*.csv" "data/processed/*" "data/warehouse/*" "data/checkpoints/*" "data/models/*" \
      "data/metastore_db/*" "*/__pycache__/*" "__pycache__/*" ".pytest_cache/*" "*.pyc" "derby.log" "*.log" ".DS_Store" ".claude/*"
 echo "created $OUT ($(du -h "$OUT" | cut -f1))"
 unzip -l "$OUT" | tail -1
