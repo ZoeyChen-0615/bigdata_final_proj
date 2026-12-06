@@ -81,7 +81,6 @@ Payments are aggregated separately (`payment_amount`), so refunds/vouchers/missi
 - **Tumbling 5-minute burst windows.** Simple and cheap; a burst straddling a window edge can be missed. A sliding window would fix this at the cost of duplicate alerts per burst.
 - **Streamlit polling the API.** Simple and robust. Not taken: websockets/Server-Sent Events push.
 - **Docker Compose instead of the course cluster.** It lets the whole end-to-end flow (data in → Kafka → Spark streaming → database → live-updating web page) be started, stopped, reset and replayed with one command each, which makes repeatable tests (e.g. no duplicate counts after a restart) possible.
-- **Docker Compose, pinned versions, KRaft Kafka.** Reproducible on a laptop (Apple Silicon verified); no ZooKeeper, no cloud account.
 
 ## How AI was used
 - AI wrote the tests and documentation.
