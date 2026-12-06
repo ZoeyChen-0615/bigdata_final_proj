@@ -15,7 +15,7 @@ unsupervised Spark ML (KMeans) outlier indicator.
 | Source code | this repository / zip (`batch/ streaming/ producer/ ml/ api/ dashboard/ sql/ scripts/ tests/`) |
 | Code repository link | https://github.com/ZoeyChen-0615/ecommerce-realtime-analytics (shared with the instructor's GitHub account `mspertus`) |
 | Demo video | **TODO: paste video link or filename** (script: [docs/demo_script.md](docs/demo_script.md)) |
-| Screenshots | **TODO: add images to `docs/screenshots/` and list them here** |
+| Screenshots | [Screenshots](#screenshots) below (files in `docs/screenshots/`) |
 | Datasets | **Not included** (size/licence). Olist Brazilian E-Commerce: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce . It was **not** placed on the course cluster; the project runs locally in Docker. Put the CSVs in `data/raw/` (see "Using real Olist data"). Without them a small labelled synthetic fixture in `data/sample/` is used. |
 | Project summary / layout | [docs/project_summary.md](docs/project_summary.md), [docs/architecture.md](docs/architecture.md), [docs/data_model.md](docs/data_model.md) |
 | Results, measurements, limitations | [docs/evaluation.md](docs/evaluation.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) |
@@ -85,3 +85,17 @@ Payments are aggregated separately (`payment_amount`), so refunds/vouchers/missi
 ## How AI was used
 - AI wrote the tests and documentation.
 - AI ran the pipeline in Docker, debugged it, and produced the measurements in `docs/evaluation.md`.
+
+## Screenshots
+All taken from a run on the real Olist dataset.
+
+| Step | Screenshot |
+|---|---|
+| Batch ETL: data-quality `PASS`, KPIs, learned thresholds | ![batch](docs/screenshots/01_batch_etl.png) |
+| Hive query results (monthly revenue) | ![hive](docs/screenshots/02_hive_queries.png) |
+| Services running (Kafka, PostgreSQL, API, dashboard, streaming job) | ![services](docs/screenshots/03_services_running.png) |
+| Streaming job started (watermark, windows, ML model loaded) | ![stream](docs/screenshots/03b_stream_log.png) |
+| Producer replaying orders into Kafka | ![producer](docs/screenshots/04_producer.png) |
+| Dashboard: historical (batch layer) | ![historical](docs/screenshots/05_dashboard_historical.webp) |
+| Dashboard: live replay (speed layer) | ![live](docs/screenshots/06_dashboard_live.webp) |
+| Dashboard: anomaly alerts with reasons | ![alerts](docs/screenshots/07_dashboard_alerts.webp) |
