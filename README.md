@@ -16,6 +16,7 @@ unsupervised Spark ML (KMeans) outlier indicator.
 | Code repository link | https://github.com/ZoeyChen-0615/ecommerce-realtime-analytics (shared with the instructor's GitHub account `mspertus`) |
 | Demo video | **TODO: paste video link or filename** (script: [docs/demo_script.md](docs/demo_script.md)) |
 | Screenshots | [Screenshots](#screenshots) below (files in `docs/screenshots/`) |
+| Docker setup | Dockerfiles: [docker/Dockerfile.spark](docker/Dockerfile.spark) (Spark 3.5.3 + Kafka connector jars) and [docker/Dockerfile.app](docker/Dockerfile.app) (API, dashboard, producer); services and pinned images (Kafka 3.8.0, PostgreSQL 16.4): [docker-compose.yml](docker-compose.yml). No prebuilt image is published: `docker compose` builds the two images locally from these Dockerfiles on first use. The project runs in Docker, not on the course cluster (see "Design reasoning" below). |
 | Datasets | **Not included** (size/licence). Olist Brazilian E-Commerce: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce . It was **not** placed on the course cluster; the project runs locally in Docker. Put the CSVs in `data/raw/` (see "Using real Olist data"). Without them a small labelled synthetic fixture in `data/sample/` is used. |
 | Project summary / layout | [docs/project_summary.md](docs/project_summary.md), [docs/architecture.md](docs/architecture.md), [docs/data_model.md](docs/data_model.md) |
 | Results, measurements, limitations | [docs/evaluation.md](docs/evaluation.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) |
