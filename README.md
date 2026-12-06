@@ -83,10 +83,8 @@ Payments are aggregated separately (`payment_amount`), so refunds/vouchers/missi
 - **Docker Compose, pinned versions, KRaft Kafka.** Reproducible on a laptop (Apple Silicon verified); no ZooKeeper, no cloud account.
 
 ## How AI was used
-I used **Claude Code** (Anthropic, Claude Sonnet 5.5). AI use is permitted for this assignment.
+This project was built with **Claude Code** (Anthropic, Claude Sonnet 5.5). AI use is permitted for this assignment.
 
-- **Me:** chose the topic and supplied the project specification (overall architecture, tables/endpoints, phases, acceptance tests); downloaded the Olist data; directed the work, reviewed the running dashboard and results, requested fixes, and decided what to submit.
-- **Claude:** wrote the code, tests and docs; made the detailed design decisions inside that architecture (order-grain pre-aggregation, idempotent upserts, P99 thresholds learned from history, watermark/window choices, evaluation method); ran the pipeline in Docker and debugged it.
-- **Verification:** all reported numbers come from actually running the code (`scripts/run_tests.sh`, `scripts/smoke_test.sh`); gaps are listed in `IMPLEMENTATION_STATUS.md`.
-
-**TODO (author):** add anything else you did yourself (code written, parts designed, experiments run) so this stays accurate.
+- Claude wrote the code, tests and documentation, and made the detailed design decisions (order-grain pre-aggregation, idempotent upserts, P99 thresholds learned from history, watermark/window choices, evaluation method).
+- Claude ran the pipeline in Docker, debugged it, and produced the measurements in `docs/evaluation.md`.
+- All reported numbers come from actually running the code (`scripts/run_tests.sh`, `scripts/smoke_test.sh`); known gaps are listed in `IMPLEMENTATION_STATUS.md`.
