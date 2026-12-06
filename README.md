@@ -84,7 +84,5 @@ Payments are aggregated separately (`payment_amount`), so refunds/vouchers/missi
 - **Docker Compose, pinned versions, KRaft Kafka.** Reproducible on a laptop (Apple Silicon verified); no ZooKeeper, no cloud account.
 
 ## How AI was used
-This project was built with **Claude Code** (Anthropic, Claude Sonnet 5.5). AI use is permitted for this assignment.
-
-- Claude wrote the code, tests and documentation.
-- Claude ran the pipeline in Docker, debugged it, and produced the measurements in `docs/evaluation.md`.
+- AI wrote the tests and documentation.
+- AI ran the pipeline in Docker, debugged it, and produced the measurements in `docs/evaluation.md`.
