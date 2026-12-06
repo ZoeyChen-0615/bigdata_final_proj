@@ -1,0 +1,105 @@
+name: ecom
+x-spark: &spark
+  build: {context: ., dockerfile: docker/Dockerfile.spark}
+  image: ecom-spark:latest
+  user: root
+  working_dir: /app
+  env_file: .env
+  environment: &sparkenv
+    POSTGRES_HOST: postgres
+    KAFKA_BOOTSTRAP: kafka:9092
+    PROCESSED_DIR: /app/data/processed
+    PYTHONPATH: /app
+  volumes:
+    - ./:/app
+x-app: &app
+  build: {context: ., dockerfile: docker/Dockerfile.app}
+  image: ecom-app:latest
+  working_dir: /app
+  env_file: .env
+  environment: &appenv
+    POSTGRES_HOST: postgres
+    KAFKA_BOOTSTRAP: kafka:9092
+    PROCESSED_DIR: /app/data/processed
+    PYTHONPATH: /app
+  volumes:
+    - ./:/app
+
+services:
+  postgres:
+    image: postgres:16.4
+    env_file: .env
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  kafka:
+    image: apache/kafka:3.8.0
+    ports: ["29092:29092"]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    volumes: [kafkadata:/var/lib/kafka/data]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  # One-shot Spark jobs: docker compose run --rm batch <cmd>  (profile keeps it out of `up`)
+  batch:
+    <<: *spark
+    profiles: [jobs]
+    entrypoint: []
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  stream:
+    <<: *spark
+    profiles: [stream]
+    entrypoint: ["/opt/spark/bin/spark-submit"]
+    command: ["--master", "local[2]", "--driver-memory", "1g", "/app/streaming/stream_job.py"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      kafka: {condition: service_healthy}
+
+  producer:
+    <<: *app
+    profiles: [producer]
+    depends_on:
+      kafka: {condition: service_healthy}
+    entrypoint: ["python", "-m", "producer.replay_producer"]
+
+  api:
+    <<: *app
+    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  dashboard:
+    <<: *app
+    command: ["streamlit", "run", "dashboard/app.py", "--server.port=8501", "--server.address=0.0.0.0", "--browser.gatherUsageStats=false"]
+    environment:
+      <<: *appenv
+      API_URL: http://api:8000
+    ports: ["8501:8501"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  kafkadata:

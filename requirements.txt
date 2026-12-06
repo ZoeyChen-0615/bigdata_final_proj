@@ -1,0 +1,3 @@
+# Everything runs in Docker; see requirements-spark.txt (Spark jobs) and requirements-app.txt (API/dashboard/producer).
+# Optional host-side install for editing/unit tests only:
+-r requirements-app.txt

@@ -1,0 +1,12 @@
+.env
+data/raw/*
+!data/raw/.gitkeep
+data/processed/
+data/warehouse/
+data/checkpoints/
+data/models/
+data/metastore_db/
+__pycache__/
+.pytest_cache/
+derby.log
+spark-warehouse/

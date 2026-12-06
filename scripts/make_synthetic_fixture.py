@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Generate a small, EXPLICITLY SYNTHETIC fixture that mimics the Olist CSV schema.
+
+This is NOT Olist data. It exists only so the pipeline can be smoke-tested and demoed
+without Kaggle credentials. Every id is prefixed with 'syn' and a README.txt marks the folder.
+Deterministic for a given --seed. Standard library only.
+"""
+import argparse
+import csv
+import math
+import os
+import random
+from datetime import datetime, timedelta
+
+CATS = [("housewares", "utilidades_domesticas"), ("health_beauty", "beleza_saude"),
+        ("computers_accessories", "informatica_acessorios"), ("toys", "brinquedos"),
+        ("sports_leisure", "esporte_lazer"), ("furniture_decor", "cama_mesa_banho"),
+        ("watches_gifts", "relogios_presentes"), ("auto", "automotivo")]
+STATES = ["SP", "RJ", "MG", "RS", "PR", "BA", "SC"]
+
+
+def w(path, header, rows):
+    with open(path, "w", newline="") as f:
+        cw = csv.writer(f)
+        cw.writerow(header)
+        cw.writerows(rows)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="data/sample")
+    ap.add_argument("--orders", type=int, default=4000)
+    ap.add_argument("--seed", type=int, default=42)
+    a = ap.parse_args()
+    rnd = random.Random(a.seed)
+    os.makedirs(a.out, exist_ok=True)
+
+    n_unique = int(a.orders * 0.8)
+    uniq = [f"syn_cust_u{i:05d}" for i in range(n_unique)]
+    products = []
+    for i in range(300):
+        c = rnd.choice(CATS)
+        products.append((f"syn_prod_{i:04d}", c[1] if rnd.random() > 0.01 else "", 40, 300, 2, 500, 1, 10, 10, 10))
+    sellers = [(f"syn_sell_{i:03d}", "01000", "sao paulo", "SP") for i in range(30)]
+    price_of = {p[0]: round(math.exp(rnd.gauss(4.0, 0.8)), 2) for p in products}
+
+    orders, items, pays, customers = [], [], [], []
+    start = datetime(2017, 1, 1)
+    for i in range(a.orders):
+        oid = f"syn_order_{i:06d}"
+        cid = f"syn_cid_{i:06d}"  # as in Olist: customer_id is per-order
+        uid = uniq[i] if i < n_unique else rnd.choice(uniq)  # repeat customers
+        customers.append((cid, uid, "01000", "sao paulo", rnd.choice(STATES)))
+        ts = start + timedelta(seconds=rnd.randint(0, 600 * 24 * 3600))
+        r = rnd.random()
+        status = ("delivered" if r < 0.93 else "shipped" if r < 0.95 else
+                  "canceled" if r < 0.98 else "unavailable" if r < 0.99 else "invoiced")
+        orders.append((oid, cid, status, ts.strftime("%Y-%m-%d %H:%M:%S"), "", "", "", ""))
+        no_items = status in ("canceled", "unavailable") and rnd.random() < 0.4
+        n_items = 0 if no_items else min(12, 1 + int(rnd.expovariate(1 / 0.35)))
+        total_price = total_freight = 0.0
+        for k in range(1, n_items + 1):
+            p = rnd.choice(products)[0]
+            price = round(price_of[p] * rnd.uniform(0.9, 1.1), 2)
+            fr = round(rnd.uniform(5, 30), 2)
+            items.append((oid, k, p, rnd.choice(sellers)[0], "", price, fr))
+            total_price += price
+            total_freight += fr
+        if n_items and rnd.random() > 0.01:  # ~1% of orders with items have no payment
+            total = round(total_price + total_freight, 2)
+            n_pay = rnd.choice([1, 1, 1, 2, 3]) if total > 50 else 1
+            remaining = total
+            for s in range(1, n_pay + 1):
+                v = remaining if s == n_pay else round(total / n_pay, 2)
+                remaining = round(remaining - v, 2)
+                pays.append((oid, s, rnd.choice(["credit_card", "boleto", "voucher"]), 1, v))
+    w(f"{a.out}/olist_orders_dataset.csv",
+      ["order_id", "customer_id", "order_status", "order_purchase_timestamp", "order_approved_at",
+       "order_delivered_carrier_date", "order_delivered_customer_date", "order_estimated_delivery_date"], orders)
+    w(f"{a.out}/olist_order_items_dataset.csv",
+      ["order_id", "order_item_id", "product_id", "seller_id", "shipping_limit_date", "price", "freight_value"], items)
+    w(f"{a.out}/olist_order_payments_dataset.csv",
+      ["order_id", "payment_sequential", "payment_type", "payment_installments", "payment_value"], pays)
+    w(f"{a.out}/olist_customers_dataset.csv",
+      ["customer_id", "customer_unique_id", "customer_zip_code_prefix", "customer_city", "customer_state"], customers)
+    w(f"{a.out}/olist_products_dataset.csv",
+      ["product_id", "product_category_name", "product_name_lenght", "product_description_lenght",
+       "product_photos_qty", "product_weight_g", "product_length_cm", "product_height_cm", "product_width_cm",
+       "product_width_cm_dup"][:9], [p[:9] for p in products])
+    w(f"{a.out}/product_category_name_translation.csv",
+      ["product_category_name", "product_category_name_english"], [(pt, en) for en, pt in CATS])
+    w(f"{a.out}/olist_sellers_dataset.csv",
+      ["seller_id", "seller_zip_code_prefix", "seller_city", "seller_state"], sellers)
+    with open(f"{a.out}/README.txt", "w") as f:
+        f.write("SYNTHETIC FIXTURE - NOT OLIST DATA. Generated by scripts/make_synthetic_fixture.py "
+                f"(seed={a.seed}, orders={a.orders}). Same column layout as the Olist CSVs.\n")
+    print(f"wrote synthetic fixture to {a.out}: {len(orders)} orders, {len(items)} items, {len(pays)} payments")
+
+
+if __name__ == "__main__":
+    main()
