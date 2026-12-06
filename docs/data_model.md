@@ -32,7 +32,7 @@ SELECT * FROM ecom.vw_order_quality;
 | `rejected_events` | unique `md5(raw_payload)` | malformed Kafka messages with reason |
 | `pipeline_status` | `component` | heartbeat every 5 s from the streaming driver |
 
-Extra columns beyond the spec: `customer_unique_id`, `category`, `original_order_timestamp` on events; `threshold`, `customer_unique_id`, `order_id` on alerts.
+Additional columns: `customer_unique_id`, `category`, `original_order_timestamp` on events; `threshold`, `customer_unique_id`, `order_id` on alerts.
 
 ```sql
 SELECT window_start, orders, revenue_brl FROM live_kpi_windows WHERE extract(second from window_start)=0 ORDER BY 1 DESC LIMIT 10;

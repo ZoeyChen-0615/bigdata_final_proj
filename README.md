@@ -20,7 +20,7 @@ unsupervised Spark ML (KMeans) outlier indicator.
 | Project summary / layout | [docs/project_summary.md](docs/project_summary.md), [docs/architecture.md](docs/architecture.md), [docs/data_model.md](docs/data_model.md) |
 | Results, measurements, limitations | [docs/evaluation.md](docs/evaluation.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) |
 
-**Quick start for a grader (about 10 minutes plus first image build):** `cp .env.example .env`, then `scripts/run_batch.sh`, `scripts/train_model.sh`, `scripts/start_stream.sh`, `docker compose up -d api dashboard`, `scripts/start_producer.sh`, open http://localhost:8501. `scripts/smoke_test.sh` runs everything end to end with 29 assertions.
+**Quick start (about 10 minutes plus first image build):** `cp .env.example .env`, then `scripts/run_batch.sh`, `scripts/train_model.sh`, `scripts/start_stream.sh`, `docker compose up -d api dashboard`, `scripts/start_producer.sh`, open http://localhost:8501. `scripts/smoke_test.sh` runs everything end to end with 29 assertions.
 
 ## Architecture
 ```

@@ -1,6 +1,6 @@
 # Implementation status (verified by actually running it, 2026-11-16/17)
 
-Spec used: `../README_Ecommerce_BigData_Project.md` (no `PROJECT_SPEC.md` existed). Runs: Docker on macOS arm64. Initially built on a synthetic fixture; **then re-run end to end on the real Olist dataset** (downloaded with `kagglehub`, no credentials needed).
+Runs: Docker on macOS arm64. Initially built on a synthetic fixture; **then re-run end to end on the real Olist dataset** (downloaded with `kagglehub`, no credentials needed).
 
 ## Checklist
 | Item | Status | Evidence |
