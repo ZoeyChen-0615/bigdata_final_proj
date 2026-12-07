@@ -1,4 +1,4 @@
-"""Streamlit dashboard. Reads ONLY from the FastAPI service (which reads PostgreSQL). Nothing is hard-coded or simulated here."""
+"""Streamlit dashboard. Reads ONLY from the FastAPI service (which reads the serving store: HBase on the cluster, PostgreSQL in the Docker version). Nothing is hard-coded or simulated here."""
 import os
 from datetime import datetime, timezone
 

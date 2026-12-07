@@ -1,6 +1,6 @@
 # Hive query results
 
-Generated 2026-11-17T01:41:37.361630Z by `batch/run_queries.py` against the persisted Hive metastore (database `ecom`).
+Generated 2026-12-06T23:18:06.848226Z by `batch/run_queries.py` against the persisted Hive metastore (database `ecom`).
 
 ## Q1 Monthly revenue and month-over-month growth
 

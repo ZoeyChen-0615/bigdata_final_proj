@@ -13,7 +13,12 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 
+_LOG = sys.stdout
 DEFAULT_PROCESSED = os.getenv("PROCESSED_DIR", "data/processed")
+
+
+def log(msg):
+    print(msg, file=_LOG, flush=True)
 
 
 def iso(dt):
@@ -86,6 +91,20 @@ def generate(rows, thr, seed, run_id, limit=None, inject=False, inject_every=40,
             return
 
 
+class StdoutProducer:
+    """--stdout mode: write one JSON message per line to stdout (pipe into kafka-console-producer.sh on a cluster where the
+    Kafka brokers need IAM authentication, which kafka-python does not speak). Logs go to stderr."""
+
+    def send(self, topic, value, key=None):
+        sys.stdout.write((value.decode() if isinstance(value, bytes) else json.dumps(value)) + "\n")
+
+    def flush(self):
+        sys.stdout.flush()
+
+    def close(self):
+        pass
+
+
 def make_producer(bootstrap, retries=30):
     from kafka import KafkaProducer
     from kafka.errors import NoBrokersAvailable
@@ -111,6 +130,7 @@ def main(argv=None):
     ap.add_argument("--jitter-seconds", type=float, default=0.0,
                     help="every 10th event gets event_time up to N seconds in the past (out-of-order demo)")
     ap.add_argument("--malformed-every", type=int, default=0, help="send a malformed message every N events (reject-path test)")
+    ap.add_argument("--stdout", action="store_true", help="emit messages on stdout instead of connecting to Kafka")
     ap.add_argument("--bootstrap", default=os.getenv("KAFKA_BOOTSTRAP", "localhost:29092"))
     ap.add_argument("--topic", default=os.getenv("KAFKA_TOPIC", "ecommerce.orders"))
     ap.add_argument("--processed-dir", default=DEFAULT_PROCESSED)
@@ -119,10 +139,13 @@ def main(argv=None):
     rows = load_orders(os.path.join(a.processed_dir, "replay_orders.csv"))
     thr = load_thresholds(a.processed_dir)
     run_id = a.run_id or datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
-    prod = make_producer(a.bootstrap)
+    prod = StdoutProducer() if a.stdout else make_producer(a.bootstrap)
+    if a.stdout:
+        global _LOG
+        _LOG = sys.stderr
     manifest_path = os.path.join(a.processed_dir, "injected_manifest.jsonl")
-    print(f"[producer] SIMULATED live replay of {len(rows)} historical orders; run_id={run_id} seed={a.seed} "
-          f"rate={a.rate}/s inject={a.inject_anomalies}", flush=True)
+    log(f"[producer] SIMULATED live replay of {len(rows)} historical orders; run_id={run_id} seed={a.seed} "
+          f"rate={a.rate}/s inject={a.inject_anomalies}")
     rnd = random.Random(a.seed + 1)
     sent = 0
     interval = 1.0 / a.rate if a.rate > 0 else 0
@@ -143,17 +166,17 @@ def main(argv=None):
                 if a.malformed_every and sent % a.malformed_every == 0:
                     prod.send(a.topic, value=b'{"event_id": "bad-%d", "amount_brl": "not-a-number"' % sent)
                 if sent % 100 == 0:
-                    print(f"[producer] sent {sent}", flush=True)
+                    log(f"[producer] sent {sent}")
                 next_t += interval
                 delay = next_t - time.monotonic()
                 if delay > 0:
                     time.sleep(delay)
     except KeyboardInterrupt:
-        print("[producer] interrupted", flush=True)
+        log("[producer] interrupted")
     finally:
         prod.flush()
         prod.close()
-    print(f"[producer] done, sent {sent} events", flush=True)
+    log(f"[producer] done, sent {sent} events")
 
 
 if __name__ == "__main__":

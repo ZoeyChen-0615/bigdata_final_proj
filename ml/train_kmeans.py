@@ -11,10 +11,9 @@ from pyspark.sql import functions as F
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from batch.common import APP_ROOT, WAREHOUSE, get_spark  # noqa: E402
-from common_db import pg_connect  # noqa: E402
 from ml.scoring import add_features, score  # noqa: E402
 
-MODEL_DIR = os.path.join(APP_ROOT, "data", "models", "kmeans_pipeline")
+MODEL_DIR = os.getenv("MODEL_DIR", os.path.join(APP_ROOT, "data", "models", "kmeans_pipeline"))
 METRICS = os.path.join(APP_ROOT, "data", "models", "kmeans_metrics.json")
 K, SEED, QUANTILE = 4, 42, 0.99
 
@@ -53,12 +52,19 @@ def main():
     }
     os.makedirs(os.path.dirname(METRICS), exist_ok=True)
     json.dump(metrics, open(METRICS, "w"), indent=2)
-    conn = pg_connect()
-    with conn, conn.cursor() as cur:
-        cur.execute("""INSERT INTO anomaly_thresholds(name, value, details, computed_at) VALUES ('kmeans_dist_p99', %s, %s, now())
-                       ON CONFLICT (name) DO UPDATE SET value=EXCLUDED.value, details=EXCLUDED.details, computed_at=now()""",
-                    (thr, f"P99 of squared distance to nearest centroid on train split (n={n_tr}), k={K}"))
-    conn.close()
+    details = f"P99 of squared distance to nearest centroid on train split (n={n_tr}), k={K}"
+    if os.getenv("SERVING_STORE") == "hbase":
+        import hbase_store as hs  # cluster/ is on PYTHONPATH
+        hs.ensure_tables()
+        hs.put_rows("thresholds", [("kmeans_dist_p99", {"value": thr, "details": details})])
+    else:
+        from common_db import pg_connect
+        conn = pg_connect()
+        with conn, conn.cursor() as cur:
+            cur.execute("""INSERT INTO anomaly_thresholds(name, value, details, computed_at) VALUES ('kmeans_dist_p99', %s, %s, now())
+                           ON CONFLICT (name) DO UPDATE SET value=EXCLUDED.value, details=EXCLUDED.details, computed_at=now()""",
+                        (thr, details))
+        conn.close()
     print("[ml]", json.dumps(metrics, indent=2))
     spark.stop()
 

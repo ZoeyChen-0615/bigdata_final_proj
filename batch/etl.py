@@ -13,7 +13,6 @@ from pyspark.sql import functions as F
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from batch.common import DB, PROCESSED, REQUIRED_FILES, WAREHOUSE, choose_data_dir, get_spark  # noqa: E402
-from common_db import pg_connect  # noqa: E402
 
 EXCLUDED_STATUSES = ("canceled", "unavailable")
 BURST_N, BURST_WINDOW_MIN = 5, 5
@@ -133,7 +132,8 @@ def quality_checks(spark, d, dq):
     return problems
 
 
-def export_kpis_and_thresholds(spark, source, d, dq):
+def compute_kpis(spark, source, d, dq):
+    """Pure Spark/Hive computation of KPIs, thresholds, category and daily sales (no serving-store writes)."""
     spark.sql(f"USE {DB}")
     k = spark.sql("""
         SELECT COUNT(*) AS total_orders,
@@ -166,7 +166,13 @@ def export_kpis_and_thresholds(spark, source, d, dq):
     }
     cat = spark.sql("SELECT category, orders, revenue_brl FROM vw_category_sales ORDER BY revenue_brl DESC").collect()
     daily = spark.sql("SELECT sale_date, orders, revenue_brl FROM vw_daily_sales ORDER BY sale_date").collect()
+    return kpis, thresholds, cat, daily
 
+
+def export_kpis_and_thresholds(spark, source, d, dq):
+    """Docker/PostgreSQL serving store variant."""
+    from common_db import pg_connect
+    kpis, thresholds, cat, daily = compute_kpis(spark, source, d, dq)
     conn = pg_connect()
     with conn, conn.cursor() as cur:
         for key, val in kpis.items():

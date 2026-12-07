@@ -4,10 +4,10 @@ import os
 from pyspark.sql import SparkSession
 
 APP_ROOT = os.getenv("APP_ROOT", "/app")
-WAREHOUSE = os.path.join(APP_ROOT, "data", "warehouse")
+WAREHOUSE = os.getenv("WAREHOUSE_DIR", os.path.join(APP_ROOT, "data", "warehouse"))  # may be an hdfs:// URI on the cluster
 METASTORE = os.path.join(APP_ROOT, "data", "metastore_db")
 PROCESSED = os.getenv("PROCESSED_DIR", os.path.join(APP_ROOT, "data", "processed"))
-DB = "ecom"
+DB = os.getenv("HIVE_DB", "ecom")
 
 REQUIRED_FILES = {
     "olist_orders_dataset.csv": ["order_id", "customer_id", "order_status", "order_purchase_timestamp"],
