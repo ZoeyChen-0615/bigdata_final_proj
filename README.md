@@ -106,3 +106,4 @@ Cluster version, real Olist data (files in `docs/screenshots/`).
 | Dashboard: anomaly alerts with reasons | ![alerts](docs/screenshots/07_dashboard_alerts.webp) |
 
 The three dashboard screenshots were taken from the first (Docker/PostgreSQL) run; the page code is unchanged and shows the same numbers. The Docker-version terminal screenshots are kept as `01`–`04` in `docs/screenshots/`.
+
