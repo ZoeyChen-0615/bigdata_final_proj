@@ -81,7 +81,10 @@ Payments are aggregated separately (`payment_amount`), so refunds/vouchers/missi
 - **Explainable rules first, ML second.** Thresholds are learned from history (P99), every alert states value/threshold/reason. KMeans distance is a separate unsupervised indicator, not a fraud probability. Not taken: supervised fraud models (no labels in Olist) and an isolation forest / autoencoder (more complexity, harder to explain). Weakness found: the ML features (amount, item count) largely duplicate the rules and cannot see bursts.
 - **Tumbling 5-minute burst windows.** Simple and cheap; a burst straddling a window edge can be missed. A sliding window would fix this at the cost of duplicate alerts per burst.
 - **Streamlit polling the API.** Simple and robust. Not taken: websockets/Server-Sent Events push.
-- **Docker Compose instead of the course cluster.** It lets the whole end-to-end flow (data in → Kafka → Spark streaming → database → live-updating web page) be started, stopped, reset and replayed with one command each, which makes repeatable tests (e.g. no duplicate counts after a restart) possible.
+- **Docker and PostgreSQL instead of the course cluster and HBase.**
+  - *PostgreSQL is a better fit for this project.* The dataset has about 100,000 orders, and the dashboard mainly needs simple SQL queries and data updates (idempotent upserts), so HBase's scale is not needed.
+  - *Docker makes testing easier.* I can restart the streaming job and replay Kafka messages to check for duplicate data without affecting other students on the shared cluster.
+  - *PostgreSQL is not installed on the course cluster.* I checked the cluster: I would need to install and manage a database service myself, which may not be appropriate for a shared course environment.
 
 ## How AI was used
 - AI wrote the tests and documentation.
