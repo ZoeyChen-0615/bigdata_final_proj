@@ -88,7 +88,7 @@ Payments are aggregated separately (`payment_amount`), so refunds/vouchers/missi
 
 ## How AI was used
 - AI wrote the tests and documentation.
-- AI ran the pipeline in Docker, debugged it, and produced the measurements in `docs/evaluation.md`.
+- AI helped complete the testing: it ran the pipeline and the tests on the cluster, debugged problems, and produced the measurements in `docs/evaluation.md` and `docs/cluster.md`.
 
 ## Screenshots
 Cluster version, real Olist data (files in `docs/screenshots/`).
