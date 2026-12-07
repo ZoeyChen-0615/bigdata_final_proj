@@ -13,15 +13,15 @@ unsupervised Spark ML (KMeans) outlier indicator.
 | Item | Where |
 |---|---|
 | Source code | this repository / zip (`batch/ streaming/ producer/ ml/ api/ dashboard/ sql/ scripts/ tests/`) |
-| Code repository link | https://github.com/ZoeyChen-0615/ecommerce-realtime-analytics (shared with the instructor's GitHub account `mspertus`) |
+| Code repository link | https://github.com/ZoeyChen-0615/ecommerce-realtime-analytics |
 | Demo video | https://drive.google.com/file/d/1sJQk-XYUYoexTjqJ9zNgzzciqaaWm3Cs/view?usp=sharing |
 | Screenshots | [Screenshots](#screenshots) below (files in `docs/screenshots/`) |
 | Docker setup | Dockerfiles: [docker/Dockerfile.spark](docker/Dockerfile.spark) (Spark 3.5.3 + Kafka connector jars) and [docker/Dockerfile.app](docker/Dockerfile.app) (API, dashboard, producer); services and pinned images (Kafka 3.8.0, PostgreSQL 16.4): [docker-compose.yml](docker-compose.yml). No prebuilt image is published: `docker compose` builds the two images locally from these Dockerfiles on first use. The project runs in Docker, not on the course cluster (see "Design reasoning" below). |
-| Datasets | **Not included** (size/licence). Olist Brazilian E-Commerce: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce . It was **not** placed on the course cluster; the project runs locally in Docker. Put the CSVs in `data/raw/` (see "Using real Olist data"). Without them a small labelled synthetic fixture in `data/sample/` is used. |
+| Datasets | **Not included in the repo** (size/licence); Olist Brazilian E-Commerce: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce . Nothing needs to be downloaded to run the project: without real data it automatically uses a small, clearly labelled **synthetic** sample bundled in `data/sample/`. To use the real Olist data, run `scripts/download_data.sh` (one command; it downloads inside Docker) or place the CSVs in `data/raw/` manually. The data is not on the course cluster. |
 | Project summary / layout | [docs/project_summary.md](docs/project_summary.md), [docs/architecture.md](docs/architecture.md), [docs/data_model.md](docs/data_model.md) |
 | Results, measurements, limitations | [docs/evaluation.md](docs/evaluation.md), [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) |
 
-**Quick start (about 10 minutes plus first image build):** `cp .env.example .env`, then `scripts/run_batch.sh`, `scripts/train_model.sh`, `scripts/start_stream.sh`, `docker compose up -d api dashboard`, `scripts/start_producer.sh`, open http://localhost:8501. `scripts/smoke_test.sh` runs everything end to end with 29 assertions.
+**Quick start (about 10 minutes plus first image build):** `cp .env.example .env`, then `scripts/run_batch.sh`, `scripts/train_model.sh`, `scripts/start_stream.sh`, `docker compose up -d api dashboard`, `scripts/start_producer.sh`, open http://localhost:8501. `scripts/smoke_test.sh` runs everything end to end with 29 assertions. For real data, run `scripts/download_data.sh` first.
 
 ## Architecture
 ```
@@ -57,8 +57,7 @@ Streaming knobs (env on the `stream` service): `WATERMARK` (2 minutes), `KPI_WIN
 Evaluate detectors against injected ground truth: `docker compose run --rm --no-deps --entrypoint python producer scripts/evaluate.py`.
 
 ### Using real Olist data
-`scripts/download_data.sh` (needs Kaggle credentials) or download manually into `data/raw/`; then re-run `scripts/run_batch.sh`,
-`scripts/train_model.sh`, `scripts/reset_demo.sh`. `data/raw` is preferred automatically when all required CSVs exist. This path has been run on the real dataset (see docs/evaluation.md). Quick download without the Kaggle CLI: `pip install kagglehub` then `kagglehub.dataset_download('olistbr/brazilian-ecommerce')` and copy the CSVs into `data/raw/`.
+Run `scripts/download_data.sh` (downloads the CSVs into `data/raw/` from inside a Docker container; it worked without Kaggle credentials when tested), or download them manually from the Kaggle page above into `data/raw/`. Then run `scripts/run_batch.sh`, `scripts/train_model.sh` and `scripts/reset_demo.sh`. `data/raw` is preferred automatically when all required CSVs exist; otherwise the synthetic sample in `data/sample/` is used and labelled as such. The real-data path has been run end to end (see docs/evaluation.md).
 
 ## Revenue definition
 `revenue = SUM(item price)` (BRL, **excluding freight**) over orders whose status is not `canceled`/`unavailable` and that have ≥1 item.
