@@ -25,6 +25,28 @@ HBase); a single-machine Docker Compose version with PostgreSQL is kept for loca
 
 **Quick start on the cluster** (from the master node, code copied to `~/zoeychen_ecom`, Olist CSVs in HDFS): `cluster/run_batch.sh`, `cluster/run_train.sh`, `cluster/reset.sh`, `cluster/start_stream.sh`, `cluster/start_serving.sh`, `cluster/start_producer.sh --rate 50 --inject-anomalies`, then tunnel `ssh -L 18762:localhost:18762 -L 18761:localhost:18761 hadoop@<master>` and open http://localhost:18762. `cluster/smoke_test.sh` runs everything end to end (23 assertions). The Docker version's quick start is under "Docker version" below.
 
+## Running on the cluster
+The project is already deployed on the course cluster, in my own namespace:
+
+| Item | Value |
+|---|---|
+| Cluster | MPCS 53014 course EMR cluster, master node `ec2-18-222-123-32.us-east-2.compute.amazonaws.com` (user `hadoop`, ssh key pair `zoeychen_key_pair`) |
+| Project folder | `~/zoeychen_ecom` (code in `batch/ ml/ producer/ dashboard/ cluster/`, logs `stream.log api.log ui.log`) |
+| Hive database / HDFS / HBase / Kafka | `zoeychen_ecom` / `/user/hadoop/zoeychen_ecom` / tables `zoeychen_*` / topic `zoeychen_orders` |
+
+```bash
+ssh -i <key> hadoop@ec2-18-222-123-32.us-east-2.compute.amazonaws.com
+cd ~/zoeychen_ecom
+
+./cluster/run_batch.sh && ./cluster/run_train.sh       # batch layer + ML (already done once; ~2 min each, safe to rerun)
+./cluster/reset.sh                                      # clear live state (our own tables/topic only)
+./cluster/start_stream.sh && ./cluster/start_serving.sh # streaming job, API (:18761), dashboard (:18762)
+./cluster/start_producer.sh --rate 10 --inject-anomalies --loop   # send events (Ctrl-C to stop)
+```
+To view the dashboard from your laptop, open a second terminal and keep it running: `ssh -i <key> -N -L 18762:localhost:18762 -L 18761:localhost:18761 hadoop@ec2-18-222-123-32.us-east-2.compute.amazonaws.com`, then open http://localhost:18762.
+Checks: `. cluster/env.sh && $PY cluster/check.py` (HBase row counts), `$PY cluster/evaluate.py` (detectors vs injected anomalies), `./cluster/smoke_test.sh` (23 assertions, ~6 min). Stop: `kill $(cat stream.pid api.pid ui.pid)`.
+The ssh private key is not in this repository; it will be provided on request.
+
 ## Architecture (cluster version)
 ```
 Olist CSV (HDFS) ─ Spark batch ETL on YARN ─► Parquet (partitioned by year/month, HDFS) + Hive external tables/views (db zoeychen_ecom)
