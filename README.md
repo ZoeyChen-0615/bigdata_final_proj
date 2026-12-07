@@ -36,7 +36,7 @@ Producer (replay + injection) ─► Kafka ecommerce.orders ─► Spark Structu
 Details: [docs/architecture.md](docs/architecture.md), [docs/data_model.md](docs/data_model.md), [docs/evaluation.md](docs/evaluation.md).
 
 ## Prerequisites
-Docker Desktop (≥ 6 GB RAM allocated; developed on Apple Silicon/arm64) and `python3` on the host (only to generate the fixture). No paid services.
+Docker Desktop (≥ 6 GB RAM allocated; developed on Apple Silicon/arm64) and `python3` on the host (only to generate the fixture).
 
 ## Commands
 ```bash
