@@ -34,17 +34,33 @@ The project is already deployed on the course cluster, in my own namespace:
 | Project folder | `~/zoeychen_ecom` (code in `batch/ ml/ producer/ dashboard/ cluster/`, logs `stream.log api.log ui.log`) |
 | Hive database / HDFS / HBase / Kafka | `zoeychen_ecom` / `/user/hadoop/zoeychen_ecom` / tables `zoeychen_*` / topic `zoeychen_orders` |
 
+Batch layer and ML model are already built on the cluster (data in HDFS, Hive tables, HBase KPIs), so a demo needs only the live part. Open **two terminals**:
+
+**Terminal 1 - on the cluster** (runs the pipeline):
 ```bash
 ssh -i <key> hadoop@ec2-18-222-123-32.us-east-2.compute.amazonaws.com
 cd ~/zoeychen_ecom
-
-./cluster/run_batch.sh && ./cluster/run_train.sh       # batch layer + ML (already done once; ~2 min each, safe to rerun)
-./cluster/reset.sh                                      # clear live state (our own tables/topic only)
-./cluster/start_stream.sh && ./cluster/start_serving.sh # streaming job, API (:18761), dashboard (:18762)
-./cluster/start_producer.sh --rate 10 --inject-anomalies --loop   # send events (Ctrl-C to stop)
+./cluster/reset.sh
+./cluster/start_stream.sh
+./cluster/start_serving.sh
+./cluster/start_producer.sh --rate 10 --inject-anomalies --loop
 ```
-To view the dashboard from your laptop, open a second terminal and keep it running: `ssh -i <key> -N -L 18762:localhost:18762 -L 18761:localhost:18761 hadoop@ec2-18-222-123-32.us-east-2.compute.amazonaws.com`, then open http://localhost:18762.
-Checks: `. cluster/env.sh && $PY cluster/check.py` (HBase row counts), `$PY cluster/evaluate.py` (detectors vs injected anomalies), `./cluster/smoke_test.sh` (23 assertions, ~6 min). Stop: `kill $(cat stream.pid api.pid ui.pid)`.
+`reset.sh` clears the live state, `start_stream.sh` starts Spark Structured Streaming, `start_serving.sh` starts the API and dashboard, and `start_producer.sh` sends events (stop with Ctrl-C; keep it running while viewing the dashboard).
+
+**Terminal 2 - on your laptop** (lets the browser reach the dashboard; leave it open, it prints nothing):
+```bash
+ssh -i <key> -N -L 18762:localhost:18762 -L 18761:localhost:18761 hadoop@ec2-18-222-123-32.us-east-2.compute.amazonaws.com
+```
+Then open http://localhost:18762 (API docs: http://localhost:18761/docs). The live charts fill in about 30 seconds after the producer starts.
+
+Optional (Terminal 1, or a third terminal on the cluster):
+```bash
+./cluster/run_batch.sh && ./cluster/run_train.sh        # rebuild the batch layer and ML model (about 2 minutes each)
+. cluster/env.sh && $PY cluster/check.py                # HBase row counts
+. cluster/env.sh && $PY cluster/evaluate.py             # detectors vs injected anomalies
+./cluster/smoke_test.sh                                 # full automatic test, 23 assertions, about 6 minutes
+kill $(cat stream.pid api.pid ui.pid)                   # stop stream, API and dashboard
+```
 The ssh private key is not in this repository; it will be provided on request.
 
 ## Architecture (cluster version)
