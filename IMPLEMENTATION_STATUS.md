@@ -23,7 +23,7 @@ Runs: Docker on macOS arm64. Initially built on a synthetic fixture; **then re-r
 | Spark ML KMeans train/save/reload/score; metrics; vs rules | ✅ | `data/models/kmeans_metrics.json`, `docs/evaluation.md` |
 | Tests | ✅ | `scripts/run_tests.sh`: 10 unit/data + 9 API integration passed (on real data; one fixture-specific assertion was relaxed) |
 | End-to-end smoke test from clean live state | ✅ | `scripts/smoke_test.sh`: **29 passed, 0 failed** |
-| Docs (README, architecture, data_model, evaluation, demo script, proposal) | ✅ | `docs/` |
+| Docs (README, architecture, data_model, evaluation, demo script) | ✅ | `docs/` |
 | Low-resource mode | ⚠️ partial | only env knobs (trigger interval, driver memory); no dedicated profile |
 | Late-event (beyond watermark) behaviour | ⚠️ implemented, untested | `--jitter-seconds` exists |
 
