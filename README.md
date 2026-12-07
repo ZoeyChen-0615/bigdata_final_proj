@@ -45,13 +45,13 @@ cd ~/zoeychen_ecom
 ./cluster/start_serving.sh
 ./cluster/start_producer.sh --rate 10 --inject-anomalies --loop
 ```
-`reset.sh` clears the live state, `start_stream.sh` starts Spark Structured Streaming, `start_serving.sh` starts the API and dashboard, and `start_producer.sh` sends events (stop with Ctrl-C; keep it running while viewing the dashboard).
+Wait about 40 seconds between `start_stream.sh` and opening the dashboard (`reset.sh` recreates the live HBase tables and the streaming job needs time to start). If the dashboard shows an error right after a reset, wait a few seconds and refresh the page. `reset.sh` clears the live state, `start_stream.sh` starts Spark Structured Streaming, `start_serving.sh` starts the API and dashboard, and `start_producer.sh` sends events (stop with Ctrl-C; keep it running while viewing the dashboard).
 
 **Terminal 2 - on your laptop** (lets the browser reach the dashboard; leave it open, it prints nothing):
 ```bash
 ssh -i <key> -N -L 18762:localhost:18762 -L 18761:localhost:18761 hadoop@ec2-18-222-123-32.us-east-2.compute.amazonaws.com
 ```
-Then open http://localhost:18762 (API docs: http://localhost:18761/docs). The live charts fill in about 30 seconds after the producer starts.
+Then open http://localhost:18762 (API docs: http://localhost:18761/docs). The live charts fill in about 30 seconds after the producer starts; the "Historical" part at the top is available immediately.
 
 Optional (Terminal 1, or a third terminal on the cluster):
 ```bash
