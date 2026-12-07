@@ -14,7 +14,7 @@ unsupervised Spark ML (KMeans) outlier indicator.
 |---|---|
 | Source code | this repository / zip (`batch/ streaming/ producer/ ml/ api/ dashboard/ sql/ scripts/ tests/`) |
 | Code repository link | https://github.com/ZoeyChen-0615/ecommerce-realtime-analytics (shared with the instructor's GitHub account `mspertus`) |
-| Demo video | **TODO: paste video link or filename** (script: [docs/demo_script.md](docs/demo_script.md)) |
+| Demo video | https://drive.google.com/file/d/1sJQk-XYUYoexTjqJ9zNgzzciqaaWm3Cs/view?usp=sharing |
 | Screenshots | [Screenshots](#screenshots) below (files in `docs/screenshots/`) |
 | Docker setup | Dockerfiles: [docker/Dockerfile.spark](docker/Dockerfile.spark) (Spark 3.5.3 + Kafka connector jars) and [docker/Dockerfile.app](docker/Dockerfile.app) (API, dashboard, producer); services and pinned images (Kafka 3.8.0, PostgreSQL 16.4): [docker-compose.yml](docker-compose.yml). No prebuilt image is published: `docker compose` builds the two images locally from these Dockerfiles on first use. The project runs in Docker, not on the course cluster (see "Design reasoning" below). |
 | Datasets | **Not included** (size/licence). Olist Brazilian E-Commerce: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce . It was **not** placed on the course cluster; the project runs locally in Docker. Put the CSVs in `data/raw/` (see "Using real Olist data"). Without them a small labelled synthetic fixture in `data/sample/` is used. |
